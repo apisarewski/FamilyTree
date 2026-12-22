@@ -1,34 +1,36 @@
 "use client";
 
-import { Handle, Position } from "reactflow";
-import { useRouter } from "next/navigation";
-import { formatDate } from "@/lib/utils";
+import { memo } from "react";
+import { cn, fullName, lifeYears } from "@/lib/utils";
 import type { Person } from "@/types";
 
-interface PersonNodeData {
+export interface PersonNodeData {
   person: Person;
+  state: "selected" | "near" | "other";
+  onSelect: (id: string) => void;
 }
 
-export function PersonNode({ data }: { data: PersonNodeData }) {
-  const router = useRouter();
-  const { person } = data;
-
+export const PersonNode = memo(function PersonNode({ data }: { data: PersonNodeData }) {
+  const { person, state, onSelect } = data;
   return (
-    <>
-      <Handle type="target" position={Position.Top} className="!bg-indigo-400" />
-      <div
-        onClick={() => router.push(`/persons/${person.id}`)}
-        className="bg-white border-2 border-indigo-200 rounded-xl px-4 py-3 shadow-md hover:shadow-lg hover:border-indigo-400 cursor-pointer transition-all w-44 select-none"
-      >
-        <p className="font-semibold text-gray-900 text-sm truncate">
-          {person.firstName} {person.lastName}
-        </p>
-        <p className="text-xs text-gray-500 mt-1">
-          {person.birthDate ? formatDate(person.birthDate) : "n.d."}
-          {person.deathDate ? ` — ${formatDate(person.deathDate)}` : ""}
-        </p>
-      </div>
-      <Handle type="source" position={Position.Bottom} className="!bg-indigo-400" />
-    </>
+    <button
+      type="button"
+      onClick={() => onSelect(person.id)}
+      aria-pressed={state === "selected"}
+      title={fullName(person)}
+      className={cn(
+        "pointer-events-auto block h-14 w-46 rounded px-3 text-left text-[13px] leading-tight",
+        state === "selected"
+          ? "border-2 border-encre bg-encre text-white"
+          : cn(
+              "text-encre hover:border-encre",
+              state === "near" ? "border-2 border-encre" : "border border-trait",
+              person.deathDate ? "bg-[#d3dde4]" : "bg-white"
+            )
+      )}
+    >
+      <b className="block truncate text-[15px]">{fullName(person)}</b>
+      {lifeYears(person)}
+    </button>
   );
-}
+});

@@ -1,23 +1,36 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f9fafb;
-  --foreground: #111827;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+@theme {
+  --font-sans: "Atkinson Hyperlegible", Verdana, sans-serif;
+  --font-titre: "Bricolage Grotesque Variable", "Atkinson Hyperlegible", sans-serif;
+  --color-encre: #10263b;
+  --color-encre-clair: #28435c;
+  --color-brume: #dfe7ec;
+  --color-brume-clair: #ebf0f4;
+  --color-ardoise: #3d5467;
+  --color-trait: #a9bac7;
+  --color-champ: #6f8596;
+  --color-petrole: #0b5d5e;
+  --color-petrole-fonce: #084748;
+  --color-petrole-clair: #e1eeee;
+  --color-ambre: #f4b454;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  background: var(--color-brume);
+  color: var(--color-encre);
+  font-family: var(--font-sans);
 }
 
-/* React Flow overrides */
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:is(a, button, input, select, summary):focus-visible {
+  outline: 3px solid #e08a1e;
+  outline-offset: 2px;
+}
+
 .react-flow__attribution {
   display: none;
 }

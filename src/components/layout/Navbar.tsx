@@ -3,7 +3,8 @@
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { PersonSearch } from "@/components/layout/PersonSearch";
+import { canAdmin, canEdit, cn } from "@/lib/utils";
 import type { Role } from "@/types";
 
 interface NavbarProps {
@@ -11,55 +12,68 @@ interface NavbarProps {
   userRole: Role;
 }
 
+const ROLE_LABELS: Record<Role, string> = { ADMIN: "Admin", EDITOR: "Éditeur", READER: "Lecteur" };
+
 export function Navbar({ userEmail, userRole }: NavbarProps) {
   const pathname = usePathname();
-
-  const navItems = [
-    { href: "/dashboard", label: "Arbre généalogique", roles: ["ADMIN", "EDITOR", "READER"] },
-    { href: "/persons/new", label: "Ajouter une personne", roles: ["ADMIN", "EDITOR"] },
-    { href: "/pdf-import", label: "Import PDF", roles: ["ADMIN"] },
-    { href: "/users", label: "Utilisateurs", roles: ["ADMIN"] },
+  const items = [
+    { href: "/dashboard", label: "Arbre" },
+    ...(canAdmin(userRole)
+      ? [
+          { href: "/pdf-import", label: "Importer un PDF" },
+          { href: "/users", label: "Accès" },
+        ]
+      : []),
   ];
 
   return (
-    <nav className="bg-white border-b border-gray-200 px-4 py-3">
-      <div className="max-w-screen-2xl mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-8">
-          <Link href="/dashboard" className="text-indigo-600 font-bold text-lg">
-            FamilyTree
+    <header className="flex flex-wrap items-center gap-x-5 gap-y-2.5 bg-encre px-4 py-2.5 text-white md:px-6">
+      <Link href="/dashboard" className="font-titre text-xl font-bold">
+        FamilyTree
+      </Link>
+      <nav aria-label="Navigation principale" className="flex flex-wrap gap-1">
+        {items.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={pathname === item.href ? "page" : undefined}
+            className={cn(
+              "flex h-11 items-center rounded px-3.5",
+              pathname === item.href ? "bg-encre-clair" : "text-brume hover:bg-encre-clair"
+            )}
+          >
+            {item.label}
           </Link>
-          <div className="hidden md:flex items-center gap-1">
-            {navItems
-              .filter((item) => item.roles.includes(userRole))
-              .map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "px-3 py-2 rounded-md text-sm font-medium transition-colors",
-                    pathname === item.href
-                      ? "bg-indigo-50 text-indigo-700"
-                      : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                  )}
-                >
-                  {item.label}
-                </Link>
-              ))}
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-gray-500 hidden sm:block">{userEmail}</span>
-          <span className="text-xs px-2 py-1 rounded-full bg-indigo-100 text-indigo-700 font-medium">
-            {userRole}
-          </span>
+        ))}
+      </nav>
+      <div className="order-last w-full lg:order-none lg:ml-auto lg:w-auto lg:max-w-105 lg:flex-1">
+        <PersonSearch />
+      </div>
+      {canEdit(userRole) && (
+        <Link href="/persons/new" className="flex h-11 items-center rounded bg-ambre px-4 font-bold text-encre hover:bg-white">
+          Ajouter une personne
+        </Link>
+      )}
+      <details
+        className="relative ml-auto lg:ml-0"
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false;
+        }}
+      >
+        <summary className="flex h-11 cursor-pointer list-none items-center rounded px-2 text-brume hover:bg-encre-clair [&::-webkit-details-marker]:hidden">
+          Mon compte
+        </summary>
+        <div className="absolute right-0 top-12.5 z-30 flex flex-col gap-1 rounded bg-white p-4 text-encre shadow-xl">
+          <span className="font-bold">{userEmail}</span>
+          <span className="text-sm text-ardoise">{ROLE_LABELS[userRole]}</span>
           <button
             onClick={() => signOut({ callbackUrl: "/login" })}
-            className="text-sm text-gray-500 hover:text-gray-900"
+            className="mt-1 h-11 self-start text-petrole underline underline-offset-4"
           >
-            Déconnexion
+            Se déconnecter
           </button>
         </div>
-      </div>
-    </nav>
+      </details>
+    </header>
   );
 }

@@ -11,6 +11,7 @@ async function getTreeData() {
       prisma.relationship.findMany(),
     ]);
     return {
+      failed: false,
       persons: persons.map((p) => ({
         ...p,
         birthDate: p.birthDate?.toISOString() ?? null,
@@ -23,32 +24,43 @@ async function getTreeData() {
         createdAt: r.createdAt.toISOString(),
       })),
     };
-  } catch {
-    return { persons: [], relationships: [] };
+  } catch (error) {
+    console.error(error);
+    return { failed: true, persons: [], relationships: [] };
   }
 }
 
 export default async function DashboardPage() {
   const session = await auth();
-  const { persons, relationships } = await getTreeData();
+  const { failed, persons, relationships } = await getTreeData();
   const editor = canEdit(session?.user.role);
 
-  return (
-    <div className="flex flex-col flex-1">
-      {editor && persons.length === 0 && (
-        <div className="bg-indigo-50 border-b border-indigo-100 px-6 py-4 flex items-center justify-between">
-          <p className="text-indigo-700 text-sm">
-            L&apos;arbre est vide. Commencez par ajouter des personnes.
-          </p>
-          <Link
-            href="/persons/new"
-            className="bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700"
-          >
-            + Ajouter une personne
-          </Link>
-        </div>
-      )}
-      <FamilyTree persons={persons} relationships={relationships} />
-    </div>
-  );
+  if (failed) {
+    return (
+      <div role="alert" className="m-auto flex max-w-md flex-col gap-2 p-6">
+        <h1 className="font-titre text-3xl font-bold">L’arbre n’a pas pu être chargé</h1>
+        <p>La base de données ne répond pas. Vérifiez qu’elle est démarrée, puis rechargez la page.</p>
+      </div>
+    );
+  }
+
+  if (persons.length === 0) {
+    return (
+      <div className="m-auto flex max-w-md flex-col items-start gap-4 p-6">
+        <h1 className="font-titre text-3xl font-bold">L’arbre est encore vide</h1>
+        {editor ? (
+          <>
+            <p>Commencez par une personne, vous ou un grand-parent. Vous ajouterez ensuite ses proches un par un.</p>
+            <Link href="/persons/new" className="flex h-12 items-center rounded bg-petrole px-6 font-bold text-white hover:bg-petrole-fonce">
+              Ajouter une personne
+            </Link>
+          </>
+        ) : (
+          <p>Les personnes apparaîtront ici dès qu’un éditeur les aura ajoutées.</p>
+        )}
+      </div>
+    );
+  }
+
+  return <FamilyTree persons={persons} relationships={relationships} canEdit={editor} />;
 }

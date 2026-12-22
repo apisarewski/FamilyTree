@@ -4,7 +4,14 @@ import { prisma } from "@/lib/prisma";
 import { PersonForm } from "@/components/forms/PersonForm";
 import { canEdit } from "@/lib/utils";
 
-export default async function NewPersonPage() {
+const EMPTY = { firstName: "", lastName: "", birthDate: null, deathDate: null };
+
+export default async function NewPersonPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { enfantDe, partenaireDe, parentDe } = await searchParams;
   const session = await auth();
   if (!canEdit(session?.user.role)) redirect("/dashboard");
 
@@ -20,10 +27,19 @@ export default async function NewPersonPage() {
     updatedAt: p.updatedAt.toISOString(),
   }));
 
+  const known = (id: string | string[] | undefined) =>
+    typeof id === "string" && persons.some((p) => p.id === id) ? [id] : [];
+  const initialData = {
+    ...EMPTY,
+    parentIds: known(enfantDe),
+    partnerIds: known(partenaireDe),
+    childIds: known(parentDe).map((personId) => ({ personId })),
+  };
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-gray-900">Nouvelle personne</h1>
-      <PersonForm persons={persons} />
+      <PersonForm persons={persons} initialData={initialData} />
     </div>
   );
 }

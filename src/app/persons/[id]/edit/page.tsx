@@ -19,9 +19,14 @@ export default async function EditPersonPage({ params }: { params: Promise<{ id:
 
   if (!person) notFound();
 
-  const parentIds = person.relationships
-    .filter((r) => r.type === "PARENT")
-    .map((r) => r.relatedPersonId);
+  // L'autre parent peut n'être connu que par partnerId : sans lui, enregistrer le ferait disparaître.
+  const parentIds = [
+    ...new Set(
+      person.relationships
+        .filter((r) => r.type === "PARENT")
+        .flatMap((r) => (r.partnerId ? [r.relatedPersonId, r.partnerId] : [r.relatedPersonId]))
+    ),
+  ].slice(0, 2);
 
   const partnerIds = person.relationships
     .filter((r) => r.type === "PARTNER")
@@ -47,6 +52,8 @@ export default async function EditPersonPage({ params }: { params: Promise<{ id:
     lastName: person.lastName,
     birthDate: person.birthDate?.toISOString() ?? null,
     deathDate: person.deathDate?.toISOString() ?? null,
+    birthPrecision: person.birthPrecision,
+    deathPrecision: person.deathPrecision,
     parentIds,
     partnerIds,
     childIds,

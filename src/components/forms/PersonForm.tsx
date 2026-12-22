@@ -4,20 +4,28 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import type { Person } from "@/types";
+import type { DatePrecision, Person } from "@/types";
 
 interface PersonFormProps {
   persons: Person[];
   initialData?: {
-    id: string;
+    id?: string;
     firstName: string;
     lastName: string;
     birthDate: string | null;
     deathDate: string | null;
+    birthPrecision?: DatePrecision;
+    deathPrecision?: DatePrecision;
     parentIds: string[];
     partnerIds: string[];
     childIds: { personId: string; partnerId?: string }[];
   };
+}
+
+function precisionHint(value: string, saved?: string | null, precision?: DatePrecision) {
+  if (!saved || saved.split("T")[0] !== value) return undefined;
+  if (precision === "YEAR") return `Seule l’année est connue : ${value.slice(0, 4)}. Choisissez une date pour la préciser.`;
+  if (precision === "MONTH") return `Le jour est inconnu. Choisissez une date pour le préciser.`;
 }
 
 export function PersonForm({ persons, initialData }: PersonFormProps) {
@@ -150,6 +158,7 @@ export function PersonForm({ persons, initialData }: PersonFormProps) {
             type="date"
             value={birthDate}
             onChange={(e) => setBirthDate(e.target.value)}
+            hint={precisionHint(birthDate, initialData?.birthDate, initialData?.birthPrecision)}
           />
           <Input
             id="deathDate"
@@ -157,6 +166,7 @@ export function PersonForm({ persons, initialData }: PersonFormProps) {
             type="date"
             value={deathDate}
             onChange={(e) => setDeathDate(e.target.value)}
+            hint={precisionHint(deathDate, initialData?.deathDate, initialData?.deathPrecision)}
             error={errors.deathDate}
           />
         </div>
@@ -193,7 +203,7 @@ export function PersonForm({ persons, initialData }: PersonFormProps) {
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => toggleChild(p.id)}
-                        className="rounded border-gray-300 text-indigo-600"
+                        className="rounded border-gray-300 text-petrole"
                       />
                       <span className="text-sm">
                         {p.firstName} {p.lastName}
@@ -270,8 +280,8 @@ function RelationSection({
               onClick={() => onToggle(p.id)}
               className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
                 selected
-                  ? "bg-indigo-600 text-white border-indigo-600"
-                  : "bg-white text-gray-700 border-gray-300 hover:border-indigo-400"
+                  ? "bg-petrole text-white border-petrole"
+                  : "bg-white text-gray-700 border-gray-300 hover:border-petrole"
               }`}
             >
               {p.firstName} {p.lastName}

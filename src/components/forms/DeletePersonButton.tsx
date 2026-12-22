@@ -13,6 +13,7 @@ export function DeletePersonButton({ personId, personName }: DeletePersonButtonP
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   async function handleDelete() {
     setLoading(true);
@@ -23,14 +24,16 @@ export function DeletePersonButton({ personId, personName }: DeletePersonButtonP
       router.refresh();
     } catch {
       setLoading(false);
-      setConfirming(false);
+      setFailed(true);
     }
   }
 
   if (confirming) {
     return (
-      <div className="flex items-center gap-2">
-        <span className="text-sm text-gray-600">Supprimer {personName} ?</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <span role="status" className="w-full text-sm">
+          {failed ? `${personName} n’a pas pu être supprimé. Réessayez.` : `Supprimer ${personName} ?`}
+        </span>
         <Button variant="danger" size="sm" onClick={handleDelete} disabled={loading}>
           {loading ? "..." : "Confirmer"}
         </Button>
@@ -42,8 +45,12 @@ export function DeletePersonButton({ personId, personName }: DeletePersonButtonP
   }
 
   return (
-    <Button variant="danger" size="sm" onClick={() => setConfirming(true)}>
-      Supprimer
-    </Button>
+    <button
+      type="button"
+      onClick={() => setConfirming(true)}
+      className="h-11 self-start text-[#a3262a] underline underline-offset-4"
+    >
+      Supprimer cette personne
+    </button>
   );
 }

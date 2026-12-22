@@ -32,6 +32,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   }
 
   const person = await prisma.$transaction(async (tx) => {
+    const before = await tx.person.findUniqueOrThrow({ where: { id } });
+    const same = (date: Date | null, value: string | null) => !!date && date.toISOString().slice(0, 10) === value;
+
     const updated = await tx.person.update({
       where: { id },
       data: {
@@ -39,6 +42,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         lastName: lastName.trim(),
         birthDate: birthDate ? new Date(birthDate) : null,
         deathDate: deathDate ? new Date(deathDate) : null,
+        birthPrecision: same(before.birthDate, birthDate) ? before.birthPrecision : "DAY",
+        deathPrecision: same(before.deathDate, deathDate) ? before.deathPrecision : "DAY",
       },
     });
 

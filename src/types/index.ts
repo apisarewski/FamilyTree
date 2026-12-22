@@ -1,12 +1,16 @@
 export type Role = "ADMIN" | "EDITOR" | "READER";
 export type RelationshipType = "PARENT" | "CHILD" | "PARTNER";
 
+export type DatePrecision = "DAY" | "MONTH" | "YEAR";
+
 export interface Person {
   id: string;
   firstName: string;
   lastName: string;
   birthDate: string | null;
   deathDate: string | null;
+  birthPrecision?: DatePrecision;
+  deathPrecision?: DatePrecision;
   createdAt: string;
   updatedAt: string;
 }

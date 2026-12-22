@@ -21,6 +21,8 @@ model Person {
   lastName      String
   birthDate     DateTime?
   deathDate     DateTime?
+  birthPrecision DatePrecision @default(DAY)
+  deathPrecision DatePrecision @default(DAY)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   relationships Relationship[] @relation("PersonRelationships")
@@ -38,6 +40,12 @@ model Relationship {
   createdAt       DateTime         @default(now())
 
   @@unique([personId, relatedPersonId, type])
+}
+
+enum DatePrecision {
+  DAY
+  MONTH
+  YEAR
 }
 
 enum Role {

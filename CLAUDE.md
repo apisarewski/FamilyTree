@@ -38,16 +38,22 @@ src/
     auth.ts            # config NextAuth (signIn, signOut, auth, handlers)
     prisma.ts          # singleton PrismaClient avec PrismaPg adapter
     api-helpers.ts     # requireAuth(minRole?) — protection des routes API
-    tree-layout.ts     # algorithme de positionnement des nœuds React Flow
-    utils.ts           # formatDate, canEdit, canAdmin, cn
+    family.ts          # parents, unions, couleurs et branches repliées, à partir des relations
+    tree-layout.ts     # position des cartes et tracé des liens (une colonne par génération)
+    utils.ts           # dates lisibles, canEdit, canAdmin, cn
     mock-data.ts       # données de démonstration (non utilisées en prod)
   components/
     layout/Navbar.tsx          # navigation responsive avec liens selon le rôle
     ui/Button.tsx              # variant: primary|secondary|danger|ghost
     ui/Input.tsx               # champ avec label et message d'erreur
     ui/Badge.tsx               # badge coloré pour les rôles
-    tree/FamilyTree.tsx        # arbre React Flow (Provider + Controls + MiniMap)
-    tree/PersonNode.tsx        # nœud personnalisé React Flow
+    layout/PersonSearch.tsx    # recherche globale, ouvre /dashboard?personne=<id>
+    tree/FamilyTree.tsx        # arbre React Flow, sélection dans l'URL, bascule vers la vue téléphone
+    tree/PersonNode.tsx        # carte d'une personne
+    tree/UnionNode.tsx         # couple, liens vers ses enfants, bouton replier
+    tree/PersonPanel.tsx       # fiche à côté de l'arbre
+    tree/PersonActions.tsx     # Modifier, Ajouter un proche
+    tree/MobileFamily.tsx      # navigation de proche en proche sur téléphone
     forms/PersonForm.tsx       # formulaire création/édition de personne
     forms/DeletePersonButton.tsx  # bouton suppression avec confirmation
     forms/UserManagement.tsx   # liste + création + édition des utilisateurs
@@ -62,7 +68,7 @@ src/
     persons/
       layout.tsx
       new/page.tsx             # guard EDITOR+, charge la liste des personnes
-      [id]/page.tsx            # fiche détaillée avec relations
+      [id]/page.tsx            # redirige vers la fiche dans l'arbre
       [id]/edit/page.tsx       # guard EDITOR+, charge la personne + toutes les personnes
     pdf-import/
       layout.tsx               # guard ADMIN
@@ -163,7 +169,7 @@ export default async function Page({ params }: { params: { id: string } }) {
 ## Modèle de données
 
 ```
-Person       id, firstName, lastName, birthDate?, deathDate?
+Person       id, firstName, lastName, birthDate?, deathDate?, birthPrecision, deathPrecision (DAY|MONTH|YEAR)
 Relationship personId → relatedPersonId, type: PARENT|CHILD|PARTNER, partnerId?
 User         id, email, passwordHash, role: ADMIN|EDITOR|READER
 ```
@@ -192,6 +198,8 @@ type Role = "ADMIN" | "EDITOR" | "READER"
 ```bash
 npm run dev           # serveur de développement (port 3000)
 npm run build         # build de production
+npm test              # tests de la disposition de l'arbre et des dates
+npm run db:import -- donnees/fichier.json   # charge une famille (donnees/ est ignoré par git)
 npm run db:migrate    # npx prisma migrate dev
 npm run db:generate   # npx prisma generate
 npm run db:seed       # génère le client puis exécute prisma/seed.ts via tsx
